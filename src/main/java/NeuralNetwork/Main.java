@@ -5,6 +5,7 @@ import NeuralNetwork.ActivationFunctions.ReLU;
 import org.ejml.data.DMatrixD1;
 import org.ejml.data.DMatrixRMaj;
 
+import java.util.List;
 import java.util.Random;
 
 public class Main {
@@ -17,12 +18,10 @@ public class Main {
 
         Random random = new Random();
 
-        int batches = 4000;
+        int batches = 100;
 
         for (int j = 0; j < batches; j++) {
-            int n = 50;
-            DMatrixRMaj[] inputs = new DMatrixRMaj[n];
-            double[] zValues = new double[n];
+            int n = 10;
             double[] predictions = new double[n];
             double[] expectedResults = new double[n];
 
@@ -33,14 +32,16 @@ public class Main {
                 DMatrixRMaj input = new DMatrixRMaj(inputData);
 
                 double expectedOutput = targetFunction(input1, input2)? 1 : 0;
-                DMatrixD1 result = neuron.activate(input);
+                double result = neuron.activate(input);
 
-                inputs[i] = input;
-                zValues[i] = result.get(0, 0);
-                predictions[i] = result.get(0, 1);
+                predictions[i] = result;
                 expectedResults[i] = expectedOutput;
             }
-            neuron.learn(inputs, zValues, predictions, expectedResults, n);
+            DMatrixD1 error = new DMatrixRMaj(1, n);
+            for (int i = 0; i < n; i++) {
+                error.set(0, i, (predictions[i] - expectedResults[i]));
+            }
+            List<DMatrixD1> ignore = neuron.learn(n, List.of(error));
         }
 
         int tests = 10000;
@@ -52,8 +53,8 @@ public class Main {
             DMatrixRMaj input = new DMatrixRMaj(inputData);
 
             double expectedOutput = targetFunction(input1, input2)? 1 : 0;
-            DMatrixD1 result = neuron.activate(input);
-            double comp = result.get(0,1) >= 0.5? 1:0;
+            double result = neuron.activate(input);
+            double comp = result >= 0.5? 1:0;
             pass += comp == expectedOutput? 1:0;
         }
         System.out.println(neuron);
@@ -61,6 +62,6 @@ public class Main {
     }
 
     public static boolean targetFunction(double input1, double input2) {
-        return input1 * input2 > 0;
+        return input1 + input2 == 0;
     }
 }
