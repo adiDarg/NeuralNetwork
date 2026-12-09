@@ -92,7 +92,7 @@ public class Neuron {
         inputs.clear();
     }
 
-    public int getInputSize(){
-        return weights.numRows;
+    public DMatrixD1 getWeights(){
+        return this.weights;
     }
 }

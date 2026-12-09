@@ -1,6 +1,7 @@
 package NeuralNetwork;
 
 import NeuralNetwork.ActivationFunctions.ActivationFunction;
+import NeuralNetwork.WeightInitialization.WeightInitializationMethod;
 import org.ejml.data.DMatrixD1;
 import org.ejml.data.DMatrixRMaj;
 
@@ -11,9 +12,9 @@ import java.util.List;
 public class NeuralNetwork {
     private final List<List<Neuron>> neurons;
     private final int inputSize;
-
     public NeuralNetwork(List<Integer> layerSizes, int inputSize,
-                         ActivationFunction activationFunction, double learnRate) throws Exception {
+                         ActivationFunction activationFunction, double learnRate,
+                         WeightInitializationMethod weightInitializationMethod) throws Exception {
         this.inputSize = inputSize;
         neurons = new ArrayList<>();
         for(int i=0; i<layerSizes.size(); i++){
@@ -24,11 +25,9 @@ public class NeuralNetwork {
             }
             neurons.add(layer);
         }
+        weightInitializationMethod.initialize(neurons);
     }
-    public NeuralNetwork(List<List<Neuron>> neurons){
-        this.neurons = neurons;
-        this.inputSize = neurons.get(0).get(0).getInputSize();
-    }
+
     public DMatrixD1 predict(DMatrixRMaj input) throws Exception {
         if (input.numCols != inputSize){
             throw new Exception("Input is of the wrong input size");
