@@ -61,16 +61,14 @@ public class Neuron {
     }
     */
 
-    public List<DMatrixD1> learn(int n, List<DMatrixD1> errorsList) {
+    public List<DMatrixD1> learnBatch(int n, List<Double> errors) {
         // Expects errors = list of (Prediction - ExpectedAnswer) for output layer
-        DMatrixD1 errors = new DMatrixRMaj(1, n);
+        // List[i] = vector of errors from neuron (i)
+        // (List[i])[j] = error from batch (j) of neuron (i)
         List<DMatrixD1> function_outputs = new ArrayList<>(n);
         for (int i = 0; i < n; i++){
-            for (DMatrixD1 dMatrixD1 : errorsList) {
-                errors.set(0, i, errors.get(0, i) + dMatrixD1.get(0, i));
-            }
             double rawPrediction = rawOutputs.get(i);
-            double error = ((double) 2/n) * errors.get(0, i) * activationFunction.applyDerivative(rawPrediction);
+            double error = ((double) 2/n) * errors.get(i) * activationFunction.applyDerivative(rawPrediction);
             bias -= learnRate * error;
 
             DMatrixD1 input = inputs.get(i);
@@ -92,5 +90,9 @@ public class Neuron {
 
     public void clearInputs(){
         inputs.clear();
+    }
+
+    public int getInputSize(){
+        return weights.numRows;
     }
 }
