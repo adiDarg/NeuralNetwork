@@ -1,6 +1,6 @@
 package NeuralNetwork.WeightInitialization.KaimingHe;
 
-import NeuralNetwork.Neuron;
+import NeuralNetwork.NetworkCode.Neuron;
 import NeuralNetwork.WeightInitialization.WeightInitializationMethod;
 import org.ejml.data.DMatrixD1;
 

@@ -1,4 +1,4 @@
-package NeuralNetwork;
+package NeuralNetwork.NetworkCode;
 
 import NeuralNetwork.ActivationFunctions.ActivationFunction;
 import org.ejml.data.DMatrixD1;
@@ -11,11 +11,11 @@ import java.util.List;
 
 
 public class Neuron {
-    private final DMatrixRMaj weights;
+    private final DMatrixD1 weights;
     private double bias;
     private final ActivationFunction activationFunction;
     private final double learnRate;
-    private final List<DMatrixRMaj> inputs;
+    private final List<DMatrixD1> inputs;
     private final List<Double> rawOutputs;
 
     public Neuron(DMatrixRMaj weights, double bias,
@@ -25,7 +25,7 @@ public class Neuron {
         }
         else {
             this.weights = new DMatrixRMaj(weights.numCols, 1);
-            TransposeAlgs_DDRM.standard(weights, this.weights);
+            TransposeAlgs_DDRM.standard(weights, (DMatrixRMaj) this.weights);
         }
         this.bias = bias;
         this.activationFunction = activationFunction;
@@ -34,13 +34,13 @@ public class Neuron {
         this.rawOutputs = new ArrayList<>();
     }
 
-    public double activate(DMatrixRMaj input) {
+    public double activate(DMatrixD1 input) {
         // Returns activated output, Saves raw output
         if (input.numRows != weights.numCols || input.numCols != weights.numRows){
             return 0;
         }
         DMatrixRMaj temp = new DMatrixRMaj(1, 1);
-        MatrixVectorMult_DDRM.mult(input, weights, temp);
+        MatrixVectorMult_DDRM.mult((DMatrixRMaj) input, weights, temp);
         double rawOutput = temp.get(0,0) + bias;
         double activatedOutput = activationFunction.apply(rawOutput);
 
@@ -50,19 +50,8 @@ public class Neuron {
         return activatedOutput;
     }
 
-    /*
-    public void learn(DMatrixRMaj input, double z, double prediction, double expectedResult) {
-        double error = 2 * (prediction - expectedResult);
-        double z_der = activationFunction.applyDerivative(z);
-        bias = bias - learnRate * error * z_der;
-        for (int i = 0; i < weights.numRows; i++){
-            weights.set(i, 0, weights.get(i,0) - learnRate * error * z_der * input.get(0, i));
-        }
-    }
-    */
-
     public List<DMatrixD1> learnBatch(int n, List<Double> errors) {
-        // Expects errors = list of (Prediction - ExpectedAnswer) for output layer
+        // Expects errors = list of losses for output layer
         // List[i] = vector of errors from neuron (i)
         // (List[i])[j] = error from batch (j) of neuron (i)
         List<DMatrixD1> function_outputs = new ArrayList<>(n);

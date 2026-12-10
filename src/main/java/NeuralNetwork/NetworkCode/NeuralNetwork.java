@@ -1,4 +1,4 @@
-package NeuralNetwork;
+package NeuralNetwork.NetworkCode;
 
 import NeuralNetwork.ActivationFunctions.ActivationFunction;
 import NeuralNetwork.WeightInitialization.WeightInitializationMethod;
@@ -28,7 +28,7 @@ public class NeuralNetwork {
         weightInitializationMethod.initialize(neurons);
     }
 
-    public DMatrixD1 predict(DMatrixRMaj input) throws Exception {
+    public DMatrixD1 predict(DMatrixD1 input) throws Exception {
         if (input.numCols != inputSize){
             throw new Exception("Input is of the wrong input size");
         }
@@ -42,10 +42,15 @@ public class NeuralNetwork {
         return input;
     }
 
-    public void learnBatch(int n, List<Double> errors){
+    public void learnBatch(int n, List<DMatrixD1> errors){
         List<List<Double>> errorsByNeuron = new LinkedList<>();
         for (int i = 0; i < neurons.get(neurons.size() - 1).size(); i++){
-            errorsByNeuron.add(errors);
+            for (int j = 0; j < n; j++){
+                if (errorsByNeuron.size() <= i){
+                    errorsByNeuron.add(new LinkedList<>());
+                }
+                errorsByNeuron.get(i).add(errors.get(j).get(0, i));
+            }
         }
         for (int i = neurons.size() - 1; i >= 0; i--) {
             List<List<Double>> newErrorsByNeuron = new LinkedList<>();

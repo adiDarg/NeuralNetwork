@@ -1,6 +1,6 @@
 package NeuralNetwork.WeightInitialization;
 
-import NeuralNetwork.Neuron;
+import NeuralNetwork.NetworkCode.Neuron;
 
 import java.util.List;
 
