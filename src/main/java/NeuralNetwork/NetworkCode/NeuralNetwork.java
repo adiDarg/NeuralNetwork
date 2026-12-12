@@ -42,14 +42,14 @@ public class NeuralNetwork {
         return input;
     }
 
-    public void learnBatch(int n, List<DMatrixD1> errors){
+    public void learnBatch(List<DMatrixD1> errors){
         List<List<Double>> errorsByNeuron = new LinkedList<>();
         for (int i = 0; i < neurons.get(neurons.size() - 1).size(); i++){
-            for (int j = 0; j < n; j++){
-                if (errorsByNeuron.size() <= i){
+            for (DMatrixD1 error : errors) {
+                if (errorsByNeuron.size() <= i) {
                     errorsByNeuron.add(new LinkedList<>());
                 }
-                errorsByNeuron.get(i).add(errors.get(j).get(0, i));
+                errorsByNeuron.get(i).add(error.get(0, i));
             }
         }
         for (int i = neurons.size() - 1; i >= 0; i--) {
@@ -60,7 +60,7 @@ public class NeuralNetwork {
 
                 // Update errors data structure for layer (i-1)
                 // Get errors for every neuron in layer (i-1), in sorted list by index in batch
-                List<DMatrixD1> batchErrors = neuron.learnBatch(n, errorsByNeuron.get(j));
+                List<DMatrixD1> batchErrors = neuron.learnBatch(errorsByNeuron.get(j));
                 for (int k = 0; k < batchErrors.size(); k++) {
                     DMatrixD1 errorsBatchK = batchErrors.get(k);
                     // For a vector belonging to index (K) of batch, add each error to the corresponding list

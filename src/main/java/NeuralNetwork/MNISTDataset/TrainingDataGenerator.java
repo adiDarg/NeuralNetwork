@@ -9,12 +9,12 @@ import java.util.List;
 public class TrainingDataGenerator {
 
     public static List<DMatrixD1> convertImagesToInputs(byte[][][] images) {
-        List<DMatrixD1> inputs = new ArrayList<>();
+        List<DMatrixD1> inputs = new ArrayList<>(images.length);
         for (byte[][] image : images) {
             DMatrixD1 input = new DMatrixRMaj(1, image.length * image[0].length);
             for (int i = 0; i < image.length; i++) {
                 for (int j = 0; j < image[0].length; j++) {
-                    input.set(0, i * image.length + j, (image[i][j] & 0XFF) / 255.0f);
+                    input.set(0, i * image[0].length + j, (image[i][j] & 0XFF) / 255.0);
                 }
             }
             inputs.add(input);

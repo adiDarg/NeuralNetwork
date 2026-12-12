@@ -50,24 +50,35 @@ public class Neuron {
         return activatedOutput;
     }
 
-    public List<DMatrixD1> learnBatch(int n, List<Double> errors) {
+    public List<DMatrixD1> learnBatch(List<Double> errors) {
         // Expects errors = list of losses for output layer
         // List[i] = vector of errors from neuron (i)
         // (List[i])[j] = error from batch (j) of neuron (i)
+        int n = errors.size();
         List<DMatrixD1> function_outputs = new ArrayList<>(n);
+
+        DMatrixD1 weightGradSum = new DMatrixRMaj(weights.numRows, 1);
+        double biasGradSum = 0.0;
+
         for (int i = 0; i < n; i++){
             double rawPrediction = rawOutputs.get(i);
-            double error = ((double) 2/n) * errors.get(i) * activationFunction.applyDerivative(rawPrediction);
-            bias -= learnRate * error;
+            double dZ = errors.get(i) * activationFunction.applyDerivative(rawPrediction);
+            biasGradSum += dZ;
 
             DMatrixD1 input = inputs.get(i);
-            DMatrixD1 function_output = new DMatrixRMaj(1, weights.numRows);
+            DMatrixD1 prevLayerGrad = new DMatrixRMaj(1, weights.numRows);
             for (int j = 0; j < weights.numRows; j++){
-                function_output.set(0, j, error * weights.get(j, 0));
-                weights.set(j, 0, weights.get(j,0) - learnRate * error * input.get(0, j));
+                prevLayerGrad.set(0, j, dZ * weights.get(j, 0));
+                weightGradSum.set(j, 0, weightGradSum.get(j, 0) + dZ * input.get(0, j));
             }
-            function_outputs.add(function_output);
+            function_outputs.add(prevLayerGrad);
         }
+
+        bias -= (learnRate / n) * biasGradSum;
+        for (int j = 0; j < weights.numRows; j++) {
+            weights.set(j, 0, weights.get(j, 0) - (learnRate / n) * weightGradSum.get(j, 0));
+        }
+
         clearInputs();
         // Error of the previous layer - List size (n), Vector size = previous layer size/current neuron input size
         return function_outputs;
